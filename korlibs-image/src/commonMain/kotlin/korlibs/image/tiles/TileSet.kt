@@ -182,8 +182,11 @@ class TileSet private constructor(
 			val btileheight = tileheight + border2
             val columns = sqrt(bmpSlices.size.toDouble()).toIntCeil()
             val rows = (bmpSlices.size.toDouble() / columns).toIntCeil()
-            val minWidth = columns * (tilewidth + border) + border
-            val minHeight = rows * (tileheight + border) + border
+            // Every tile gets its own border on all four sides, so a cell is btilewidth wide, not
+            // (tilewidth + border): neighbours cannot share a border column without one tile's edge
+            // extrusion overwriting the other's.
+            val minWidth = columns * btilewidth
+            val minHeight = rows * btileheight
             val potSize = maxOf(minWidth.nextPowerOfTwo, minHeight.nextPowerOfTwo)
 
             val premultiplied = bmpSlices.any { it.slice.base.premultiplied }
